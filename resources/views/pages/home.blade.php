@@ -73,7 +73,8 @@ dataLayer.push({
     prev() { this.current = (this.current - 1 + this.count) % this.count },
     init() { setInterval(() => this.next(), 5000) }
 }">
-    <div class="relative min-h-[520px] md:min-h-[620px] lg:min-h-[720px] xl:min-h-[820px] 2xl:min-h-[900px]">
+    {{-- Height: viewport-relative on mobile, fixed on larger screens --}}
+    <div class="relative h-[55vh] sm:h-[60vh] md:h-[620px] lg:h-[720px] xl:h-[820px] 2xl:h-[900px]">
 
         @php $heroSlides = ['/images/hero-1.png', '/images/hero-2.png', '/images/hero-3.png', '/images/hero-4.png']; @endphp
         @foreach($heroSlides as $idx => $slide)
@@ -86,32 +87,35 @@ dataLayer.push({
              x-transition:leave-end="opacity-0"
              class="absolute inset-0"
              style="{{ $idx === 0 ? '' : 'display:none' }}">
-            <img src="{{ $slide }}" alt="Waterlift Energy" class="w-full h-full object-cover">
+            <img src="{{ $slide }}" alt="Waterlift Energy" class="w-full h-full object-cover object-center">
             <div class="absolute inset-0 bg-brand/65"></div>
         </div>
         @endforeach
 
-        <div class="relative z-10 flex items-center justify-center min-h-[520px] md:min-h-[620px] lg:min-h-[720px] xl:min-h-[820px] 2xl:min-h-[900px]">
+        {{-- Centred CTA --}}
+        <div class="absolute inset-0 z-10 flex items-center justify-center px-4">
             <a href="{{ route('products.index') }}"
-               class="inline-block bg-accent hover:bg-accent-dark text-white font-bold px-10 py-4 rounded-xl text-xl shadow-lg transition-colors focus-visible:ring-2 focus-visible:ring-white">
+               class="inline-block bg-accent hover:bg-accent-dark text-white font-bold px-7 py-3.5 sm:px-10 sm:py-4 rounded-xl text-base sm:text-xl shadow-lg transition-colors focus-visible:ring-2 focus-visible:ring-white">
                 Shop Products
             </a>
         </div>
 
+        {{-- Prev / Next --}}
         <button @click="prev" aria-label="Previous slide"
-                class="absolute left-4 top-1/2 -translate-y-1/2 z-20 bg-white/20 hover:bg-white/40 backdrop-blur-sm text-white rounded-full p-2.5 transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-20 bg-white/20 hover:bg-white/40 backdrop-blur-sm text-white rounded-full p-2 sm:p-2.5 transition-colors">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
             </svg>
         </button>
         <button @click="next" aria-label="Next slide"
-                class="absolute right-4 top-1/2 -translate-y-1/2 z-20 bg-white/20 hover:bg-white/40 backdrop-blur-sm text-white rounded-full p-2.5 transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-20 bg-white/20 hover:bg-white/40 backdrop-blur-sm text-white rounded-full p-2 sm:p-2.5 transition-colors">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
             </svg>
         </button>
 
-        <div class="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex gap-2">
+        {{-- Dot indicators --}}
+        <div class="absolute bottom-4 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 flex gap-2">
             @foreach($heroSlides as $idx => $slide)
             <button @click="current = {{ $idx }}"
                     :class="current === {{ $idx }} ? 'bg-white w-6' : 'bg-white/50 w-2'"
