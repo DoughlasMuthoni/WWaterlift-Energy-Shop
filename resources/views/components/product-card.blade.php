@@ -49,16 +49,21 @@ $outOfStock = $product->stock_status === 'out_of_stock';
             @endif
         </div>
 
-        {{-- Add to cart — Alpine.js (no nested Livewire) --}}
-        {{-- @js() safely HTML-encodes JSON so quotes don't break the attribute --}}
-        <div x-data="addToCartCard({{ $product->id }}, @js($product->toGa4Item()), {{ $outOfStock ? 'true' : 'false' }})">
+        {{-- Inline x-data avoids Alpine.data() named-component timing races with Livewire morphs --}}
+        <div x-data="{
+            loading: false,
+            added: false,
+            outOfStock: {{ $outOfStock ? 'true' : 'false' }},
+            async addToCart() {
+                await window.cartAddProduct({{ $product->id }}, @js($product->toGa4Item()), this);
+            }
+        }">
             <button
                 @click="addToCart"
                 :disabled="loading || added || outOfStock"
                 class="w-full bg-brand hover:bg-brand-dark text-white font-semibold py-2 px-4 rounded-lg text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                 aria-label="Add {{ $product->name }} to cart"
             >
-                {{-- Inline style fallbacks ensure text shows even before Alpine loads --}}
                 <span x-show="!loading && !added" style="display: inline;">
                     {{ $outOfStock ? 'Out of Stock' : 'Add to Cart' }}
                 </span>

@@ -3,43 +3,34 @@ import Alpine from 'alpinejs';
 
 window.Alpine = Alpine;
 
-// Register via Alpine.data() — accessible inside Livewire's sandboxed eval context.
-// window.addToCartCard would not work there; Alpine.data() registrations always work.
-Alpine.data('addToCartCard', (productId, ga4Item, outOfStock) => ({
-    productId,
-    ga4Item,
-    outOfStock,
-    loading: false,
-    added: false,
-
-    async addToCart() {
-        if (this.outOfStock || this.loading || this.added) return;
-        this.loading = true;
-        try {
-            const res = await fetch('/cart/add', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
-                    'Accept': 'application/json',
-                },
-                body: JSON.stringify({ product_id: this.productId, quantity: 1 }),
-            });
-            if (!res.ok) throw new Error('Request failed');
-            const data = await res.json();
-            this.added = true;
-            window.gtmAddToCart(this.ga4Item);
-            // Update badge instantly via Alpine, then re-render CartIcon via Livewire for dropdown items
-            window.dispatchEvent(new CustomEvent('cart-updated', { detail: { count: data.count ?? 0 } }));
-            Livewire.dispatch('cart-updated');
-            setTimeout(() => { this.added = false; }, 2000);
-        } catch (e) {
-            // silent fail
-        } finally {
-            this.loading = false;
-        }
-    },
-}));
+// Global cart-add handler — called from inline x-data on product cards.
+// Using a global function avoids Alpine.data() named-component timing races with Livewire morphs.
+window.cartAddProduct = async function (productId, ga4Item, ctx) {
+    if (ctx.outOfStock || ctx.loading || ctx.added) return;
+    ctx.loading = true;
+    try {
+        const res = await fetch('/cart/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                'Accept': 'application/json',
+            },
+            body: JSON.stringify({ product_id: productId, quantity: 1 }),
+        });
+        if (!res.ok) throw new Error('Request failed');
+        const data = await res.json();
+        ctx.added = true;
+        window.gtmAddToCart(ga4Item);
+        window.dispatchEvent(new CustomEvent('cart-updated', { detail: { count: data.count ?? 0 } }));
+        Livewire.dispatch('cart-updated');
+        setTimeout(() => { ctx.added = false; }, 2000);
+    } catch (e) {
+        // silent fail
+    } finally {
+        ctx.loading = false;
+    }
+};
 
 Alpine.start();
 
