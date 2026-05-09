@@ -73,8 +73,8 @@ dataLayer.push({
     prev() { this.current = (this.current - 1 + this.count) % this.count },
     init() { setInterval(() => this.next(), 5000) }
 }">
-    {{-- Height: viewport-relative on mobile, fixed on larger screens --}}
-    <div class="relative h-[55vh] sm:h-[60vh] md:h-[620px] lg:h-[720px] xl:h-[820px] 2xl:h-[900px]">
+    {{-- Height: viewport-relative on mobile, fixed pixel on larger screens --}}
+    <div class="relative h-[55vh] min-h-[300px] sm:h-[60vh] md:h-[620px] lg:h-[720px] xl:h-[820px] 2xl:h-[900px]">
 
         @php $heroSlides = ['/images/hero-1.png', '/images/hero-2.png', '/images/hero-3.png', '/images/hero-4.png']; @endphp
         @foreach($heroSlides as $idx => $slide)
@@ -87,7 +87,7 @@ dataLayer.push({
              x-transition:leave-end="opacity-0"
              class="absolute inset-0"
              style="{{ $idx === 0 ? '' : 'display:none' }}">
-            <img src="{{ $slide }}" alt="Waterlift Energy" class="w-full h-full object-cover object-center">
+            <img src="{{ $slide }}" alt="Waterlift Energy" class="w-full h-full object-cover object-top sm:object-center">
             <div class="absolute inset-0 bg-brand/65"></div>
         </div>
         @endforeach

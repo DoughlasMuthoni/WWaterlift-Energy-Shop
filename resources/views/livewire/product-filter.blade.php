@@ -23,16 +23,16 @@
                 <div>
                     <h3 class="font-semibold text-sm text-dark-text mb-3">Category</h3>
                     <div class="space-y-2">
-                        <label class="flex items-center gap-2 text-sm cursor-pointer">
-                            <input type="radio" wire:model.live="category" value=""
-                                   class="accent-brand" aria-label="All categories">
-                            <span class="{{ $category === '' ? 'text-brand font-medium' : 'text-muted' }}">All</span>
-                        </label>
                         @foreach($categories as $cat)
-                        <label class="flex items-center gap-2 text-sm cursor-pointer">
-                            <input type="radio" wire:model.live="category" value="{{ $cat->slug }}"
-                                   class="accent-brand" aria-label="{{ $cat->name }}">
-                            <span class="{{ $category === $cat->slug ? 'text-brand font-medium' : 'text-muted' }}">{{ $cat->name }}</span>
+                        <label class="flex items-center gap-2 text-sm cursor-pointer group">
+                            <input type="checkbox"
+                                   wire:click.prevent="toggleCategory('{{ $cat->slug }}')"
+                                   @checked($category === $cat->slug)
+                                   class="accent-brand rounded w-4 h-4 flex-shrink-0"
+                                   aria-label="{{ $cat->name }}">
+                            <span class="{{ $category === $cat->slug ? 'text-brand font-medium' : 'text-muted group-hover:text-dark-text' }} transition-colors">
+                                {{ $cat->name }}
+                            </span>
                         </label>
                         @endforeach
                     </div>

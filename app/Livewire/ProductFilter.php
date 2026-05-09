@@ -29,7 +29,12 @@ class ProductFilter extends Component
 
     public bool $filterOpen = false;
 
-    public function updatedCategory(): void    { $this->resetPage(); }
+    public function toggleCategory(string $slug): void
+    {
+        $this->category = ($this->category === $slug) ? '' : $slug;
+        $this->resetPage();
+    }
+
     public function updatedMinPrice(): void    { $this->resetPage(); }
     public function updatedMaxPrice(): void    { $this->resetPage(); }
     public function updatedAvailability(): void { $this->resetPage(); }
