@@ -73,7 +73,7 @@ dataLayer.push({
     prev() { this.current = (this.current - 1 + this.count) % this.count },
     init() { setInterval(() => this.next(), 5000) }
 }">
-    <div class="relative min-h-[520px] md:min-h-[620px]">
+    <div class="relative min-h-[520px] md:min-h-[620px] lg:min-h-[720px] xl:min-h-[820px] 2xl:min-h-[900px]">
 
         @php $heroSlides = ['/images/hero-1.png', '/images/hero-2.png', '/images/hero-3.png', '/images/hero-4.png']; @endphp
         @foreach($heroSlides as $idx => $slide)
@@ -91,7 +91,7 @@ dataLayer.push({
         </div>
         @endforeach
 
-        <div class="relative z-10 flex items-center justify-center min-h-[520px] md:min-h-[620px]">
+        <div class="relative z-10 flex items-center justify-center min-h-[520px] md:min-h-[620px] lg:min-h-[720px] xl:min-h-[820px] 2xl:min-h-[900px]">
             <a href="{{ route('products.index') }}"
                class="inline-block bg-accent hover:bg-accent-dark text-white font-bold px-10 py-4 rounded-xl text-xl shadow-lg transition-colors focus-visible:ring-2 focus-visible:ring-white">
                 Shop Products
@@ -134,7 +134,46 @@ dataLayer.push({
                 <a href="{{ route('products.index', ['category' => $category->slug]) }}"
                    class="text-sm text-accent font-medium hover:underline">See all →</a>
             </div>
-            <div class="flex gap-4 overflow-x-auto snap-carousel pb-4 -mx-4 px-4">
+            {{-- Mobile: 2 rows, each row = product card + its gallery image --}}
+            <div class="md:hidden space-y-3">
+                @foreach($category->products->take(2) as $product)
+                <div class="grid grid-cols-2 gap-3">
+                    <x-product-card :product="$product" />
+                    @php
+                        $mobileImg = $product->images->first();
+                        $mobileImgUrl = $mobileImg
+                            ? Storage::url($mobileImg->image_path)
+                            : ($product->primary_image_path ? Storage::url($product->primary_image_path) : null);
+                    @endphp
+                    @if($mobileImgUrl)
+                    <div class="rounded-xl overflow-hidden bg-white border border-border flex flex-col group cursor-zoom-in"
+                         data-lightbox-src="{{ $mobileImgUrl }}"
+                         onclick="window.dispatchEvent(new CustomEvent('open-lightbox',{detail:{src:this.dataset.lightboxSrc},bubbles:true}))">
+                        <div class="aspect-square overflow-hidden relative">
+                            <img src="{{ $mobileImgUrl }}" alt="{{ $product->name }}"
+                                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-125"
+                                 loading="lazy">
+                            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/20">
+                                <svg class="w-6 h-6 text-white drop-shadow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="p-2">
+                            <p class="text-xs text-muted truncate">{{ $product->name }}</p>
+                        </div>
+                    </div>
+                    @else
+                    <div class="rounded-xl bg-brand/10 flex items-center justify-center aspect-square">
+                        <span class="text-brand font-bold text-2xl">WE</span>
+                    </div>
+                    @endif
+                </div>
+                @endforeach
+            </div>
+
+            {{-- Desktop: horizontal scroll carousel --}}
+            <div class="hidden md:flex gap-4 overflow-x-auto snap-carousel pb-4 -mx-4 px-4">
                 @foreach($items as $item)
                 <div class="flex-shrink-0 snap-start {{ $item['type'] === 'image' ? 'w-48' : 'w-56' }}">
                     @if($item['type'] === 'product')
