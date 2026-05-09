@@ -4,7 +4,7 @@
 $outOfStock = $product->stock_status === 'out_of_stock';
 @endphp
 
-<div class="product-card bg-white rounded-xl border border-border overflow-hidden flex flex-col">
+<div class="product-card bg-white rounded-xl border border-border overflow-hidden flex flex-col h-full">
 
     {{-- Image --}}
     <a href="{{ route('products.show', [$product->category, $product]) }}"

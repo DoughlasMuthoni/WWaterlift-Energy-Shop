@@ -168,7 +168,9 @@
             @else
             <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4" wire:loading.class="opacity-50">
                 @foreach($products as $product)
-                <x-product-card :product="$product" />
+                <div wire:key="product-{{ $product->id }}">
+                    <x-product-card :product="$product" />
+                </div>
                 @endforeach
             </div>
 
