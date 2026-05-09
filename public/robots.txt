@@ -1,0 +1,11 @@
+User-agent: *
+Disallow: /cart
+Disallow: /checkout
+Disallow: /orders/
+Disallow: /admin/
+Disallow: /account/
+
+Allow: /products
+Allow: /feed/google-shopping.xml
+
+Sitemap: https://waterliftenergy.co.ke/sitemap.xml
