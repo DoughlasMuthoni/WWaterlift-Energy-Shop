@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Terms & Conditions | Waterlift Energy Limited')
+@section('meta_description', 'Terms and conditions for purchasing from Waterlift Energy Limited — purchase terms, returns, warranty policy, and PesaPal payment terms.')
 @section('content')
 <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
     <h1 class="text-3xl font-bold text-dark-text mb-2">Terms & Conditions</h1>

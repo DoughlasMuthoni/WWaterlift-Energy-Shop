@@ -2,8 +2,10 @@
 
 namespace App\Livewire;
 
+use App\Helpers\SiteSetting;
 use App\Models\Category;
 use App\Models\Product;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -90,6 +92,16 @@ class ProductFilter extends Component
 
         $hasFilters = $this->category || $this->minPrice !== '' || $this->maxPrice !== '' || $this->availability;
 
-        return view('livewire.product-filter', compact('products', 'categories', 'brands', 'hasFilters'));
+        $storedBanners = SiteSetting::get('banner_images', []);
+        $bannerUrls = collect($storedBanners)
+            ->filter(fn ($p) => Storage::disk('public')->exists($p))
+            ->map(fn ($p) => Storage::url($p))
+            ->values()
+            ->all();
+        if (empty($bannerUrls)) {
+            $bannerUrls = ['/images/banner-1.png', '/images/banner-2.png', '/images/banner-3.png', '/images/banner-4.png'];
+        }
+
+        return view('livewire.product-filter', compact('products', 'categories', 'brands', 'hasFilters', 'bannerUrls'));
     }
 }

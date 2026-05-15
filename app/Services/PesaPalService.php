@@ -64,7 +64,7 @@ class PesaPalService
             'currency' => $order->currency,
             'amount' => (float) $order->total,
             'description' => 'Waterlift Energy Order ' . $order->reference,
-            'callback_url' => config('pesapal.callback_url'),
+            'callback_url' => route('orders.confirmation', $order->reference),
             'notification_id' => $ipnId,
             'billing_address' => [
                 'email_address' => $order->customer_email,

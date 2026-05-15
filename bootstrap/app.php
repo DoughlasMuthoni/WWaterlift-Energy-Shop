@@ -4,7 +4,14 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
-return Application::configure(basePath: dirname(__DIR__))
+// In production the app lives inside a 'laravel-app/' subdirectory; the web
+// root one level up acts as the public directory (Vite build, .htaccess, etc).
+$isProductionStructure = basename(dirname(__DIR__)) === 'laravel-app';
+$publicPath = $isProductionStructure
+    ? dirname(__DIR__, 2)                   // production: web root
+    : dirname(__DIR__) . DIRECTORY_SEPARATOR . 'public'; // local: standard
+
+$app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__ . '/../routes/web.php',
         api: __DIR__ . '/../routes/api.php',
@@ -22,3 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
+
+$app->usePublicPath($publicPath);
+
+return $app;

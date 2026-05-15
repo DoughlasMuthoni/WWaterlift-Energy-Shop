@@ -20,6 +20,13 @@
     @if(request()->hasAny(['search','status','from','to']))
     <a href="{{ route('admin.orders.index') }}" class="px-3 py-2 text-sm text-muted hover:text-dark-text border border-border rounded-lg">Clear</a>
     @endif
+    <a href="{{ route('admin.orders.export', request()->query()) }}"
+       class="ml-auto flex items-center gap-1.5 bg-white border border-border text-dark-text px-4 py-2 rounded-lg text-sm font-medium hover:bg-surface transition-colors">
+        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        </svg>
+        Export CSV
+    </a>
 </form>
 
 <div class="bg-white rounded-xl border border-border overflow-hidden">

@@ -17,7 +17,7 @@ class ProductController extends Controller
         abort_if($product->category_id !== $category->id, 404);
         abort_if(!$product->is_active, 404);
 
-        $product->load(['images', 'specifications', 'category']);
+        $product->load(['images', 'specifications', 'category', 'approvedQuestions']);
 
         $related = Product::with('category')
             ->where('category_id', $product->category_id)

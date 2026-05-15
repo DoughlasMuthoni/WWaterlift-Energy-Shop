@@ -1,7 +1,9 @@
 import './bootstrap';
-import Alpine from 'alpinejs';
 
-window.Alpine = Alpine;
+// Alpine is bundled and started by Livewire's @livewireScripts tag.
+// Importing and starting a second Alpine instance here causes the
+// "Detected multiple instances of Alpine" warning, double click handlers,
+// and duplicate /cart/add requests that produce intermittent 419 CSRF errors.
 
 // Global cart-add handler — called from inline x-data on product cards.
 // Using a global function avoids Alpine.data() named-component timing races with Livewire morphs.
@@ -9,11 +11,12 @@ window.cartAddProduct = async function (productId, ga4Item, ctx) {
     if (ctx.outOfStock || ctx.loading || ctx.added) return;
     ctx.loading = true;
     try {
+        const csrfMeta = document.querySelector('meta[name=csrf-token]');
         const res = await fetch('/cart/add', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                'X-CSRF-TOKEN': csrfMeta ? csrfMeta.content : '',
                 'Accept': 'application/json',
             },
             body: JSON.stringify({ product_id: productId, quantity: 1 }),
@@ -22,7 +25,9 @@ window.cartAddProduct = async function (productId, ga4Item, ctx) {
         const data = await res.json();
         ctx.added = true;
         window.gtmAddToCart(ga4Item);
+        // Broadcast count update to cart icon Alpine state
         window.dispatchEvent(new CustomEvent('cart-updated', { detail: { count: data.count ?? 0 } }));
+        // Refresh Livewire components (cart icon dropdown items, etc.)
         Livewire.dispatch('cart-updated');
         setTimeout(() => { ctx.added = false; }, 2000);
     } catch (e) {
@@ -31,8 +36,6 @@ window.cartAddProduct = async function (productId, ga4Item, ctx) {
         ctx.loading = false;
     }
 };
-
-Alpine.start();
 
 window.dataLayer = window.dataLayer || [];
 

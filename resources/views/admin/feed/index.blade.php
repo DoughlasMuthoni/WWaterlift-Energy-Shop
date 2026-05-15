@@ -49,7 +49,8 @@
                             <th class="text-left px-4 py-2 font-medium text-muted text-xs">SKU</th>
                             <th class="text-left px-4 py-2 font-medium text-muted text-xs">Name</th>
                             <th class="text-left px-4 py-2 font-medium text-muted text-xs">Category</th>
-                            <th class="text-left px-4 py-2 font-medium text-muted text-xs">Price</th>
+                            <th class="text-left px-4 py-2 font-medium text-muted text-xs">Price (Feed)</th>
+                            <th class="text-left px-4 py-2 font-medium text-muted text-xs">Sale Price</th>
                             <th class="text-left px-4 py-2 font-medium text-muted text-xs">Stock</th>
                         </tr>
                     </thead>
@@ -59,7 +60,14 @@
                             <td class="px-4 py-2 font-mono text-xs text-muted">{{ $p->sku }}</td>
                             <td class="px-4 py-2 text-xs font-medium">{{ $p->name }}</td>
                             <td class="px-4 py-2 text-xs text-muted">{{ $p->category->name }}</td>
-                            <td class="px-4 py-2 text-xs">KES {{ number_format($p->price) }}</td>
+                            <td class="px-4 py-2 text-xs">KES {{ number_format($p->compare_at_price ?? $p->price) }}</td>
+                            <td class="px-4 py-2 text-xs">
+                                @if($p->hasDiscount())
+                                <span class="text-red-600 font-medium">KES {{ number_format($p->price) }}</span>
+                                @else
+                                <span class="text-muted">—</span>
+                                @endif
+                            </td>
                             <td class="px-4 py-2 text-xs">{{ str_replace('_', ' ', $p->stock_status) }}</td>
                         </tr>
                         @endforeach

@@ -1,5 +1,5 @@
 <div x-data="{ open: false, count: {{ $count }} }"
-     @cart-updated.window="count = $event.detail.count"
+     @cart-updated.window="count = $event.detail?.count ?? count"
      @mouseenter="open = true"
      @mouseleave="open = false"
      class="relative inline-flex">

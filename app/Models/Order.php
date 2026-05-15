@@ -12,15 +12,16 @@ class Order extends Model
         'reference', 'user_id', 'customer_name', 'customer_email', 'customer_phone',
         'shipping_address', 'subtotal', 'shipping_cost', 'total', 'currency',
         'status', 'pesapal_order_tracking_id', 'pesapal_merchant_reference',
-        'ga4_purchase_sent', 'internal_notes',
+        'ga4_purchase_sent', 'internal_notes', 'installation_requested', 'installation_notes',
     ];
 
     protected $casts = [
-        'shipping_address' => 'array',
-        'subtotal' => 'decimal:2',
-        'shipping_cost' => 'decimal:2',
-        'total' => 'decimal:2',
-        'ga4_purchase_sent' => 'boolean',
+        'shipping_address'       => 'array',
+        'subtotal'               => 'decimal:2',
+        'shipping_cost'          => 'decimal:2',
+        'total'                  => 'decimal:2',
+        'ga4_purchase_sent'      => 'boolean',
+        'installation_requested' => 'boolean',
     ];
 
     public function user(): BelongsTo

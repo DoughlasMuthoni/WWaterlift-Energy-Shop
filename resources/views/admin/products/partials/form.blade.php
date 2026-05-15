@@ -40,6 +40,14 @@
         </div>
 
         <div>
+            <label class="block text-sm font-medium text-dark-text mb-1">Compare-at Price (KES)</label>
+            <input type="number" name="compare_at_price" value="{{ old('compare_at_price', $p?->compare_at_price) }}" min="0" step="0.01"
+                class="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+                placeholder="Leave blank if no discount">
+            <p class="text-xs text-muted mt-0.5">Shown as strikethrough "was" price when higher than the selling price.</p>
+        </div>
+
+        <div>
             <label class="block text-sm font-medium text-dark-text mb-1">Stock Status *</label>
             <select name="stock_status" required class="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand">
                 <option value="in_stock" @selected(old('stock_status', $p?->stock_status) === 'in_stock')>In Stock</option>

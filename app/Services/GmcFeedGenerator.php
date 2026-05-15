@@ -41,7 +41,10 @@ class GmcFeedGenerator
                 $item->addChild('g:image_link', url(Storage::url($product->primary_image_path)), $g);
             }
 
-            $item->addChild('g:price', number_format($product->price, 2) . ' KES', $g);
+            $item->addChild('g:price', number_format($product->compare_at_price ?? $product->price, 2) . ' KES', $g);
+            if ($product->hasDiscount()) {
+                $item->addChild('g:sale_price', number_format($product->price, 2) . ' KES', $g);
+            }
             $item->addChild('g:availability', $product->stock_status === 'in_stock' ? 'in stock' : 'out of stock', $g);
             $item->addChild('g:condition', 'new', $g);
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\WishlistItem;
 use Illuminate\Http\Request;
 
 class AccountController extends Controller
@@ -26,6 +27,27 @@ class AccountController extends Controller
         $order->load('items');
 
         return view('account.order-detail', compact('order'));
+    }
+
+    public function invoice(Order $order)
+    {
+        if ($order->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        $order->load('items');
+
+        return view('pdf.invoice', compact('order'));
+    }
+
+    public function wishlist()
+    {
+        $items = WishlistItem::where('user_id', auth()->id())
+            ->with(['product.category', 'product.images'])
+            ->latest()
+            ->get();
+
+        return view('account.wishlist', compact('items'));
     }
 
     public function updateProfile(Request $request)

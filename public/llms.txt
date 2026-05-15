@@ -1,0 +1,32 @@
+# Waterlift Energy Limited
+
+> Nairobi-based supplier of water and energy solutions for homes and businesses across Kenya.
+
+Waterlift Energy Limited sells and installs elevated water storage towers, solar water heaters, heatpumps, and water pressure booster pumps. All products are available for purchase online via our secure PesaPal checkout.
+
+## Products
+
+- Elevated Water Towers — steel elevated water storage towers for residential and commercial use
+- Solar Water Heaters — residential and commercial solar water heating systems
+- Heatpumps — energy-efficient heat pump water heaters
+- Booster Pumps — water pressure booster pumps for homes and businesses
+
+## Company
+
+- Name: Waterlift Energy Limited
+- Location: Nairobi, Kenya
+- Service area: Nationwide across Kenya
+- Contact: info@waterliftenergy.co.ke
+
+## Key Pages
+
+- Homepage: /
+- All Products: /products
+- About: /about
+- Contact: /contact
+- Track Order: /track-order
+
+## Policies
+
+- Privacy Policy: /privacy-policy
+- Terms & Conditions: /terms

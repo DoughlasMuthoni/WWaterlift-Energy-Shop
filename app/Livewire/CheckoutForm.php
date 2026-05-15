@@ -17,6 +17,8 @@ class CheckoutForm extends Component
     public string $address = '';
     public string $county = '';
     public bool $addressSaved = false;
+    public bool $installationRequested = false;
+    public string $installationNotes = '';
 
     public function mount(): void
     {
@@ -77,6 +79,8 @@ class CheckoutForm extends Component
             'total' => $total,
             'currency' => 'KES',
             'status' => 'pending',
+            'installation_requested' => $this->installationRequested,
+            'installation_notes' => $this->installationNotes ?: null,
         ]);
 
         foreach ($cartModel->items as $item) {

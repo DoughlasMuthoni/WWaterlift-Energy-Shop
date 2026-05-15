@@ -89,35 +89,40 @@
         {{-- Product grid --}}
         <div class="flex-1 min-w-0">
 
-            {{-- Rotating banner --}}
-            <div x-data="{
-                    active: 0,
-                    images: ['/images/banner-1.png', '/images/banner-2.png', '/images/banner-3.png', '/images/banner-4.png'],
-                    init() { setInterval(() => this.active = (this.active + 1) % this.images.length, 4000); }
-                 }"
-                 class="relative w-full h-36 rounded-xl overflow-hidden mb-5 shadow-sm">
-                <template x-for="(src, i) in images" :key="i">
-                    <img :src="src"
-                         x-show="active === i"
-                         x-transition:enter="transition ease-out duration-500"
-                         x-transition:enter-start="opacity-0 scale-105"
-                         x-transition:enter-end="opacity-100 scale-100"
-                         x-transition:leave="transition ease-in duration-300"
-                         x-transition:leave-start="opacity-100"
-                         x-transition:leave-end="opacity-0"
-                         class="absolute inset-0 w-full h-full object-cover"
-                         :alt="'Banner ' + (i + 1)">
-                </template>
-                {{-- Dot indicators --}}
-                <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
-                    <template x-for="(src, i) in images" :key="'dot-'+i">
-                        <button @click="active = i"
-                                :class="active === i ? 'bg-white w-4' : 'bg-white/50 w-2'"
-                                class="h-2 rounded-full transition-all duration-300"
-                                :aria-label="'Go to banner ' + (i + 1)"></button>
-                    </template>
+            {{-- Rotating banner (images managed from Admin → Banners) --}}
+            @if(count($bannerUrls) > 0)
+            <div x-data="{ active: 0, init() { setInterval(() => this.active = (this.active + 1) % {{ count($bannerUrls) }}, 4000) } }"
+                 class="relative rounded-xl overflow-hidden mb-5 shadow-sm" style="height:148px">
+
+                @foreach($bannerUrls as $idx => $src)
+                <div x-show="active === {{ $idx }}"
+                     x-transition:enter="transition-opacity duration-700 ease-in-out"
+                     x-transition:enter-start="opacity-0"
+                     x-transition:enter-end="opacity-100"
+                     x-transition:leave="transition-opacity duration-700 ease-in-out"
+                     x-transition:leave-start="opacity-100"
+                     x-transition:leave-end="opacity-0"
+                     class="absolute inset-0"
+                     style="{{ $idx === 0 ? '' : 'display:none' }}">
+                    <img src="{{ $src }}" alt="Banner {{ $idx + 1 }}"
+                         class="w-full h-full object-cover"
+                         {{ $idx === 0 ? '' : 'loading="lazy"' }}>
                 </div>
+                @endforeach
+
+                {{-- Dot indicators --}}
+                @if(count($bannerUrls) > 1)
+                <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
+                    @foreach($bannerUrls as $idx => $src)
+                    <button @click="active = {{ $idx }}"
+                            :class="active === {{ $idx }} ? 'bg-white w-4' : 'bg-white/50 w-2'"
+                            class="h-2 rounded-full transition-all duration-300"
+                            aria-label="Go to banner {{ $idx + 1 }}"></button>
+                    @endforeach
+                </div>
+                @endif
             </div>
+            @endif
 
             {{-- Sort + count bar --}}
             <div class="hidden lg:flex items-center justify-between mb-5">

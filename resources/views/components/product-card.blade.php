@@ -7,21 +7,45 @@ $outOfStock = $product->stock_status === 'out_of_stock';
 <div class="product-card bg-white rounded-xl border border-border overflow-hidden flex flex-col h-full">
 
     {{-- Image --}}
-    <a href="{{ route('products.show', [$product->category, $product]) }}"
-       class="block aspect-square overflow-hidden bg-surface">
-        @if($product->primary_image_path)
-        <img
-            src="{{ Storage::url($product->primary_image_path) }}"
-            alt="{{ $product->name }}"
-            class="w-full h-full object-cover"
-            loading="lazy"
-        >
-        @else
-        <div class="w-full h-full flex items-center justify-center bg-brand/10">
-            <span class="text-brand font-bold text-2xl">WE</span>
+    <div class="relative">
+        <a href="{{ route('products.show', [$product->category, $product]) }}"
+           class="block aspect-square overflow-hidden bg-white flex items-center justify-center p-2">
+            @if($product->primary_image_path)
+            <img
+                src="{{ Storage::url($product->primary_image_path) }}"
+                alt="{{ $product->name }}"
+                class="w-full h-full object-contain"
+                loading="lazy"
+            >
+            @else
+            <div class="w-full h-full flex items-center justify-center bg-brand/10">
+                <span class="text-brand font-bold text-2xl">WE</span>
+            </div>
+            @endif
+        </a>
+        @auth
+        @php $isWishlisted = \App\Models\WishlistItem::where('user_id', auth()->id())->where('product_id', $product->id)->exists(); @endphp
+        <div x-data="{ wishlisted: {{ $isWishlisted ? 'true' : 'false' }} }"
+             class="absolute top-2 right-2 z-10">
+            <button type="button"
+                    @click.prevent="
+                        fetch('{{ route('account.wishlist.toggle', $product) }}', {
+                            method: 'POST',
+                            headers: {'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json'}
+                        }).then(r => r.json()).then(d => {
+                            wishlisted = d.wishlisted;
+                            window.dispatchEvent(new CustomEvent('wishlist-updated', { detail: { delta: d.wishlisted ? 1 : -1 } }));
+                        })
+                    "
+                    class="w-8 h-8 rounded-full bg-white shadow-md flex items-center justify-center hover:scale-110 transition-transform focus-visible:ring-2 focus-visible:ring-accent"
+                    :aria-label="wishlisted ? 'Remove from wishlist' : 'Save to wishlist'">
+                <svg class="w-4 h-4 transition-colors" :fill="wishlisted ? '#ee7f23' : 'none'" stroke="#ee7f23" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                </svg>
+            </button>
         </div>
-        @endif
-    </a>
+        @endauth
+    </div>
 
     <div class="p-4 flex flex-col flex-1">
         {{-- Category --}}
@@ -36,7 +60,15 @@ $outOfStock = $product->stock_status === 'out_of_stock';
         </a>
 
         {{-- Price --}}
-        <p class="text-accent font-bold text-lg mb-3">{{ $product->formattedPrice() }}</p>
+        <div class="mb-3">
+            <p class="text-accent font-bold text-lg leading-tight">{{ $product->formattedPrice() }}</p>
+            @if($product->hasDiscount())
+            <div class="flex items-center gap-2 mt-0.5">
+                <span class="text-xs text-muted line-through">{{ $product->formattedCompareAtPrice() }}</span>
+                <span class="text-[10px] font-bold text-white bg-red-500 px-1.5 py-0.5 rounded-full">-{{ $product->discountPercentage() }}%</span>
+            </div>
+            @endif
+        </div>
 
         {{-- Stock badge --}}
         <div class="mb-3">

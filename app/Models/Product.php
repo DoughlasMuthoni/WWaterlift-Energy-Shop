@@ -10,15 +10,16 @@ class Product extends Model
 {
     protected $fillable = [
         'category_id', 'name', 'slug', 'sku', 'brand', 'short_description',
-        'description', 'price', 'stock_status', 'stock_quantity',
+        'description', 'price', 'compare_at_price', 'stock_status', 'stock_quantity',
         'primary_image_path', 'is_featured', 'is_active',
         'meta_title', 'meta_description', 'sort_order',
     ];
 
     protected $casts = [
-        'price' => 'decimal:2',
-        'is_featured' => 'boolean',
-        'is_active' => 'boolean',
+        'price'            => 'decimal:2',
+        'compare_at_price' => 'decimal:2',
+        'is_featured'      => 'boolean',
+        'is_active'        => 'boolean',
     ];
 
     public function category(): BelongsTo
@@ -36,6 +37,39 @@ class Product extends Model
         return $this->hasMany(ProductSpecification::class)->orderBy('sort_order');
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
+    public function approvedReviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class)->where('is_approved', true)->latest();
+    }
+
+    public function questions(): HasMany
+    {
+        return $this->hasMany(ProductQuestion::class);
+    }
+
+    public function approvedQuestions(): HasMany
+    {
+        return $this->hasMany(ProductQuestion::class)
+            ->where('is_approved', true)
+            ->where('is_answered', true)
+            ->latest();
+    }
+
+    public function averageRating(): float
+    {
+        return round($this->reviews()->where('is_approved', true)->avg('rating') ?? 0, 1);
+    }
+
+    public function reviewCount(): int
+    {
+        return $this->reviews()->where('is_approved', true)->count();
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';
@@ -46,9 +80,25 @@ class Product extends Model
         return $this->stock_status === 'in_stock';
     }
 
+    public function hasDiscount(): bool
+    {
+        return $this->compare_at_price && $this->compare_at_price > $this->price;
+    }
+
+    public function discountPercentage(): int
+    {
+        if (! $this->hasDiscount()) return 0;
+        return (int) round((($this->compare_at_price - $this->price) / $this->compare_at_price) * 100);
+    }
+
     public function formattedPrice(): string
     {
         return 'KES ' . number_format($this->price, 0);
+    }
+
+    public function formattedCompareAtPrice(): string
+    {
+        return 'KES ' . number_format($this->compare_at_price, 0);
     }
 
     public function toGa4Item(int $quantity = 1): array

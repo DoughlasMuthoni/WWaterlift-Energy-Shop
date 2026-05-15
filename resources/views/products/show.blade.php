@@ -2,6 +2,9 @@
 
 @section('title', ($product->meta_title ?: $product->name) . ' | Waterlift Energy')
 @section('meta_description', $product->meta_description ?: $product->short_description)
+@if($product->primary_image_path)
+@section('og_image', url(Storage::url($product->primary_image_path)))
+@endif
 
 @section('datalayer_init')
 dataLayer.push({ ecommerce: null });
@@ -64,11 +67,11 @@ dataLayer.push({
         <div class="lg:sticky lg:top-6" x-data="{ activeUrl: @js($firstUrl) }">
 
             {{-- Main image --}}
-            <div class="h-[320px] md:h-[380px] w-full bg-surface rounded-2xl overflow-hidden cursor-zoom-in group relative shadow-sm"
+            <div class="h-[320px] md:h-[380px] w-full bg-white rounded-2xl overflow-hidden cursor-zoom-in group relative shadow-sm flex items-center justify-center p-3"
                  @click="window.dispatchEvent(new CustomEvent('open-lightbox', { detail: { src: activeUrl }, bubbles: true }))">
                 @if($firstUrl)
-                <img :src="activeUrl" alt="{{ $product->name }}"
-                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                <img :src="activeUrl" src="{{ $firstUrl }}" alt="{{ $product->name }}"
+                     class="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105">
                 <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/10 rounded-2xl">
                     <div class="bg-white/80 backdrop-blur-sm rounded-full p-3 shadow">
                         <svg class="w-6 h-6 text-dark-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -90,7 +93,7 @@ dataLayer.push({
                 <button @click="activeUrl = '{{ $img['url'] }}'"
                         :class="activeUrl === '{{ $img['url'] }}' ? 'border-brand ring-1 ring-brand' : 'border-transparent hover:border-brand/40'"
                         class="flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all focus-visible:border-brand bg-surface">
-                    <img src="{{ $img['url'] }}" alt="{{ $img['alt'] }}" class="w-full h-full object-cover" loading="lazy">
+                    <img src="{{ $img['url'] }}" alt="{{ $img['alt'] }}" class="w-full h-full object-contain p-1" loading="lazy">
                 </button>
                 @endforeach
             </div>
@@ -114,13 +117,62 @@ dataLayer.push({
             {{-- Name --}}
             <h1 class="text-2xl md:text-3xl font-bold text-dark-text leading-tight mb-1">{{ $product->name }}</h1>
 
-            {{-- SKU + Brand --}}
-            <div class="flex items-center gap-3 text-xs text-muted mb-5">
-                <span>SKU: <span class="font-medium text-dark-text">{{ $product->sku }}</span></span>
-                @if($product->brand)
-                <span class="text-border">|</span>
-                <span>Brand: <span class="font-medium text-dark-text">{{ $product->brand }}</span></span>
-                @endif
+            {{-- SKU + Brand + Share --}}
+            <div class="flex items-center justify-between gap-3 mb-5">
+                <div class="flex items-center gap-3 text-xs text-muted">
+                    <span>SKU: <span class="font-medium text-dark-text">{{ $product->sku }}</span></span>
+                    @if($product->brand)
+                    <span class="text-border">|</span>
+                    <span>Brand: <span class="font-medium text-dark-text">{{ $product->brand }}</span></span>
+                    @endif
+                </div>
+
+                {{-- Share button --}}
+                @php
+                $shareUrl = url()->current() . '?utm_source=share&utm_medium=social';
+                $shareText = urlencode($product->name . ' — ' . $product->formattedPrice() . ' | Waterlift Energy');
+                $encodedUrl = urlencode($shareUrl);
+                @endphp
+                <div x-data="{ open: false, copied: false }" class="relative flex-shrink-0">
+                    <button @click="open = !open" type="button"
+                            class="flex items-center gap-1.5 text-xs text-muted hover:text-brand border border-border rounded-lg px-2.5 py-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-brand">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                        </svg>
+                        Share
+                    </button>
+
+                    <div x-show="open" @click.outside="open = false" x-cloak
+                         class="absolute right-0 top-full mt-1.5 w-44 bg-white border border-border rounded-xl shadow-lg z-20 py-1.5 overflow-hidden">
+                        {{-- Copy link --}}
+                        <button type="button"
+                                @click="navigator.clipboard.writeText('{{ $shareUrl }}'); copied = true; setTimeout(() => { copied = false; open = false }, 1500)"
+                                class="w-full flex items-center gap-2.5 px-3.5 py-2 text-sm text-dark-text hover:bg-surface transition-colors">
+                            <svg class="w-4 h-4 text-muted flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                            <span x-text="copied ? 'Copied!' : 'Copy link'"></span>
+                        </button>
+                        {{-- WhatsApp --}}
+                        <a href="https://wa.me/?text={{ $shareText }}%20{{ $encodedUrl }}"
+                           target="_blank" rel="noopener noreferrer"
+                           class="flex items-center gap-2.5 px-3.5 py-2 text-sm text-dark-text hover:bg-surface transition-colors">
+                            <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="#25D366">
+                                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                            </svg>
+                            WhatsApp
+                        </a>
+                        {{-- X / Twitter --}}
+                        <a href="https://twitter.com/intent/tweet?text={{ $shareText }}&url={{ $encodedUrl }}"
+                           target="_blank" rel="noopener noreferrer"
+                           class="flex items-center gap-2.5 px-3.5 py-2 text-sm text-dark-text hover:bg-surface transition-colors">
+                            <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                            </svg>
+                            Share on X
+                        </a>
+                    </div>
+                </div>
             </div>
 
             {{-- Price block --}}
@@ -128,6 +180,12 @@ dataLayer.push({
                 <div>
                     <p class="text-xs text-muted uppercase tracking-wide mb-0.5">Price</p>
                     <p class="text-3xl font-extrabold text-accent">{{ $product->formattedPrice() }}</p>
+                    @if($product->hasDiscount())
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="text-sm text-muted line-through">{{ $product->formattedCompareAtPrice() }}</span>
+                        <span class="text-xs font-bold text-white bg-red-500 px-2 py-0.5 rounded-full">-{{ $product->discountPercentage() }}% OFF</span>
+                    </div>
+                    @endif
                 </div>
                 {{-- Stock --}}
                 <div>
@@ -156,6 +214,11 @@ dataLayer.push({
             <div class="mb-5">
                 @livewire('add-to-cart-button', ['product' => $product], key('pdp-'.$product->id))
             </div>
+
+            {{-- Back-in-stock alert --}}
+            @if($product->stock_status !== 'in_stock')
+            @livewire('stock-alert-form', ['product' => $product], key('alert-'.$product->id))
+            @endif
 
             {{-- Trust badges --}}
             <div class="grid grid-cols-3 gap-3 mb-6">
@@ -210,6 +273,120 @@ dataLayer.push({
     </div>
     @endif
 
+    {{-- Reviews --}}
+    @php
+    $approvedReviews = $product->approvedReviews()->get();
+    $avgRating = $product->averageRating();
+    $reviewCount = $approvedReviews->count();
+    @endphp
+    <div class="mt-12 border-t border-border pt-10">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+
+            {{-- Left: summary + form --}}
+            <div>
+                <h2 class="text-xl font-bold text-dark-text mb-4">Customer Reviews</h2>
+
+                @if($reviewCount > 0)
+                <div class="bg-surface rounded-xl p-5 mb-6 text-center">
+                    <p class="text-4xl font-extrabold text-dark-text">{{ number_format($avgRating, 1) }}</p>
+                    <div class="flex justify-center gap-0.5 my-2">
+                        @for($i = 1; $i <= 5; $i++)
+                        <svg class="w-5 h-5 {{ $i <= round($avgRating) ? 'text-yellow-400' : 'text-gray-200' }}"
+                             fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                        </svg>
+                        @endfor
+                    </div>
+                    <p class="text-sm text-muted">Based on {{ $reviewCount }} {{ Str::plural('review', $reviewCount) }}</p>
+                </div>
+                @endif
+
+                <h3 class="text-sm font-semibold text-dark-text mb-3">Write a Review</h3>
+                @livewire('product-review-form', ['product' => $product], key('review-form-'.$product->id))
+            </div>
+
+            {{-- Right: review list --}}
+            <div class="lg:col-span-2">
+                @if($approvedReviews->isEmpty())
+                <div class="flex flex-col items-center justify-center h-full py-12 text-center text-muted">
+                    <svg class="w-10 h-10 mb-3 text-border" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                    </svg>
+                    <p class="text-sm">No reviews yet. Be the first to share your experience!</p>
+                </div>
+                @else
+                <div class="space-y-5">
+                    @foreach($approvedReviews as $review)
+                    <div class="border border-border rounded-xl p-5">
+                        <div class="flex items-start justify-between gap-3 mb-2">
+                            <div>
+                                <div class="flex gap-0.5 mb-1">
+                                    @for($i = 1; $i <= 5; $i++)
+                                    <svg class="w-4 h-4 {{ $i <= $review->rating ? 'text-yellow-400' : 'text-gray-200' }}"
+                                         fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                    </svg>
+                                    @endfor
+                                </div>
+                                @if($review->title)
+                                <p class="font-semibold text-dark-text text-sm">{{ $review->title }}</p>
+                                @endif
+                            </div>
+                            <span class="text-xs text-muted flex-shrink-0">{{ $review->created_at->format('d M Y') }}</span>
+                        </div>
+                        <p class="text-sm text-dark-text leading-relaxed mb-2">{{ $review->body }}</p>
+                        <p class="text-xs text-muted font-medium">— {{ $review->reviewer_name }}</p>
+                    </div>
+                    @endforeach
+                </div>
+                @endif
+            </div>
+
+        </div>
+    </div>
+
+    {{-- Q&A --}}
+    <div class="mt-12 border-t border-border pt-10">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+
+            {{-- Left: form --}}
+            <div>
+                <h2 class="text-xl font-bold text-dark-text mb-2">Product Q&amp;A</h2>
+                <p class="text-sm text-muted mb-5">Have a question about this product? Ask our team.</p>
+                @livewire('product-question-form', ['product' => $product], key('qa-form-'.$product->id))
+            </div>
+
+            {{-- Right: answered questions --}}
+            <div class="lg:col-span-2">
+                @if($product->approvedQuestions->isEmpty())
+                <div class="flex flex-col items-center justify-center h-full py-12 text-center text-muted">
+                    <svg class="w-10 h-10 mb-3 text-border" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <p class="text-sm">No answered questions yet. Be the first to ask!</p>
+                </div>
+                @else
+                <div class="space-y-4">
+                    @foreach($product->approvedQuestions as $qa)
+                    <div class="border border-border rounded-xl p-5">
+                        <div class="flex items-start gap-3 mb-3">
+                            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-brand/10 text-brand text-xs font-bold flex items-center justify-center">Q</span>
+                            <p class="text-sm font-semibold text-dark-text leading-snug">{{ $qa->question }}</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-accent/10 text-accent text-xs font-bold flex items-center justify-center">A</span>
+                            <p class="text-sm text-dark-text leading-relaxed">{{ $qa->answer }}</p>
+                        </div>
+                        <p class="text-xs text-muted mt-3">Asked by {{ $qa->customer_name }} &bull; {{ $qa->created_at->format('d M Y') }}</p>
+                    </div>
+                    @endforeach
+                </div>
+                @endif
+            </div>
+
+        </div>
+    </div>
+
     {{-- Related Products --}}
     @if($related->isNotEmpty())
     <div class="mt-14">
@@ -254,6 +431,15 @@ if ($product->brand) {
 }
 if ($product->primary_image_path) {
     $productSchema['image'] = url(Storage::url($product->primary_image_path));
+}
+if ($reviewCount > 0) {
+    $productSchema['aggregateRating'] = [
+        '@type'       => 'AggregateRating',
+        'ratingValue' => round($avgRating, 1),
+        'reviewCount' => $reviewCount,
+        'bestRating'  => 5,
+        'worstRating' => 1,
+    ];
 }
 $breadcrumbSchema = [
     '@context' => 'https://schema.org',

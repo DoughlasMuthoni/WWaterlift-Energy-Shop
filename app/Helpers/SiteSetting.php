@@ -31,10 +31,23 @@ class SiteSetting
     private static function defaults(): array
     {
         return [
-            'footer_address' => 'Nairobi, Kenya',
-            'footer_phone'   => '+254 700 000 000',
-            'footer_email'   => 'info@waterliftenergy.co.ke',
-            'footer_tagline' => 'Your trusted supplier of water and energy solutions in Kenya.',
+            'footer_address'  => 'Nairobi, Kenya',
+            'footer_phone'    => '+254 700 000 000',
+            'footer_email'    => 'info@waterliftenergy.co.ke',
+            'footer_tagline'  => 'Your trusted supplier of water and energy solutions in Kenya.',
+            'whatsapp_number'   => '254700000000',
+            'contact_hours'     => 'Mon – Fri: 8:00 AM – 5:00 PM',
+            'contact_maps_embed'=> '',
+            'banner_images'     => [],
+            'shipping_policy_content' => '',
+            'refund_policy_content'   => '',
+            'return_policy_content'   => '',
+            'promo_banner_enabled'    => false,
+            'promo_banner_text'       => '',
+            'promo_banner_bg'         => '#ee7f23',
+            'promo_banner_link'       => '',
+            'promo_banner_link_label' => '',
+            'promo_banner_expires_at' => '',
         ];
     }
 }

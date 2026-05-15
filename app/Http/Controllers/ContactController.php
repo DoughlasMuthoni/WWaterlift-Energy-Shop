@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ContactNotification;
 use App\Models\ContactSubmission;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class ContactController extends Controller
 {
     public function index()
     {
-        return view('pages.contact');
+        $site = \App\Helpers\SiteSetting::all();
+        return view('pages.contact', compact('site'));
     }
 
     public function store(Request $request)
@@ -22,7 +25,10 @@ class ContactController extends Controller
             'message' => ['required', 'string', 'max:2000'],
         ]);
 
-        ContactSubmission::create($validated);
+        $submission = ContactSubmission::create($validated);
+
+        Mail::to(env('ADMIN_EMAIL'))
+            ->queue(new ContactNotification($submission));
 
         return back()->with('success', 'Thank you — we will be in touch shortly.');
     }

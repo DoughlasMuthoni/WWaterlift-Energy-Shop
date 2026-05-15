@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Privacy Policy | Waterlift Energy Limited')
+@section('meta_description', 'Read the Waterlift Energy Limited privacy policy — how we collect, use, and protect your data including cookie and payment information.')
 @section('content')
 <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
     <h1 class="text-3xl font-bold text-dark-text mb-2">Privacy Policy</h1>
