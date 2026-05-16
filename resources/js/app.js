@@ -1,5 +1,31 @@
 import './bootstrap';
 
+// ─── Dark mode ────────────────────────────────────────────────
+(function () {
+    const STORAGE_KEY = 'we-theme';
+    const html = document.documentElement;
+
+    function applyTheme(dark) {
+        html.classList.toggle('dark', dark);
+        localStorage.setItem(STORAGE_KEY, dark ? 'dark' : 'light');
+        syncIcons(dark);
+    }
+
+    function syncIcons(dark) {
+        document.querySelectorAll('.dm-sun').forEach(el => el.style.display  = dark ? '' : 'none');
+        document.querySelectorAll('.dm-moon').forEach(el => el.style.display = dark ? 'none' : '');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const isDark = html.classList.contains('dark');
+        syncIcons(isDark);
+        document.querySelectorAll('.dm-toggle').forEach(btn => {
+            btn.addEventListener('click', () => applyTheme(!html.classList.contains('dark')));
+        });
+    });
+})();
+// ─────────────────────────────────────────────────────────────
+
 // Alpine is bundled and started by Livewire's @livewireScripts tag.
 // Importing and starting a second Alpine instance here causes the
 // "Detected multiple instances of Alpine" warning, double click handlers,

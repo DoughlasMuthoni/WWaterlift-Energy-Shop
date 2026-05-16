@@ -23,6 +23,43 @@
 html { scroll-behavior: smooth; }
 [x-cloak] { display: none !important; }
 
+/* ─── Dark Mode ──────────────────────────────────────────── */
+.dark {
+    color-scheme: dark;
+    --color-surface:   #1e1e30;
+    --color-dark-text: #e2e8f0;
+    --color-muted:     #8892a4;
+    --color-border:    #2a2a42;
+}
+
+.dark body                          { background-color: #0c0c1a; }
+.dark .bg-white                     { background-color: #161628 !important; }
+.dark header.sticky                 { background-color: #161628 !important; border-color: #2a2a42 !important; }
+.dark #mobile-nav-menu              { background-color: #161628 !important; border-color: #2a2a42 !important; }
+
+/* Dropdowns & modals need a slightly elevated surface */
+.dark .group:hover > div.absolute,
+.dark .absolute.shadow-lg           { background-color: #1e1e30 !important; }
+
+/* Inputs */
+.dark input, .dark select, .dark textarea {
+    background-color: #1e1e30 !important;
+    color: #e2e8f0 !important;
+    border-color: #2a2a42 !important;
+}
+.dark input::placeholder, .dark textarea::placeholder { color: #8892a4 !important; }
+
+/* Policy content in dark mode */
+.dark .policy-content h1,
+.dark .policy-content h2,
+.dark .policy-content h3,
+.dark .policy-content strong,
+.dark .policy-content li strong  { color: #e2e8f0 !important; }
+.dark .policy-content p,
+.dark .policy-content li         { color: #8892a4 !important; }
+.dark .policy-content code       { background-color: #1e1e30 !important; border-color: #2a2a42 !important; }
+/* ─────────────────────────────────────────────────────────── */
+
 .product-card {
     transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
@@ -84,3 +121,11 @@ input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
     border-radius: 4px; padding: 0.1rem 0.35rem; font-size: 0.8rem;
 }
 .policy-content h2:first-child, .policy-content h1:first-child { margin-top: 0; }
+
+/* ─── Social icon brand hover colours ───────────────────────── */
+.social-fb:hover { background-color: #1877F2 !important; }
+.social-ig:hover { background-color: #E1306C !important; }
+.social-tt:hover { background-color: #EE1D52 !important; }
+.social-li:hover { background-color: #0A66C2 !important; }
+.social-x:hover  { background-color: #000000 !important; }
+/* ─────────────────────────────────────────────────────────────── */

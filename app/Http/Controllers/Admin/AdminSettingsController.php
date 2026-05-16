@@ -87,6 +87,23 @@ class AdminSettingsController extends Controller
         return back()->with('success', 'Policies saved.')->with('active_tab', 'policies');
     }
 
+    public function updateSocial(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'social_facebook'  => ['nullable', 'url', 'max:500'],
+            'social_instagram' => ['nullable', 'url', 'max:500'],
+            'social_tiktok'    => ['nullable', 'url', 'max:500'],
+            'social_linkedin'  => ['nullable', 'url', 'max:500'],
+            'social_x'         => ['nullable', 'url', 'max:500'],
+        ]);
+
+        SiteSetting::set($request->only(
+            'social_facebook', 'social_instagram', 'social_tiktok', 'social_linkedin', 'social_x'
+        ));
+
+        return back()->with('success', 'Social media links saved.')->with('active_tab', 'social');
+    }
+
     public function updatePromo(Request $request): RedirectResponse
     {
         $request->validate([

@@ -12,13 +12,19 @@ class ProductObserver
     public function updated(Product $product): void
     {
         if ($product->wasChanged('stock_status') && $product->stock_status === 'in_stock') {
+            $product->loadMissing('category');
+
             $alerts = StockAlert::where('product_id', $product->id)
                 ->whereNull('notified_at')
                 ->get();
 
             foreach ($alerts as $alert) {
-                Mail::to($alert->email)->queue(new StockAlertNotification($product, $alert));
-                $alert->update(['notified_at' => now()]);
+                try {
+                    Mail::to($alert->email)->send(new StockAlertNotification($product, $alert));
+                    $alert->update(['notified_at' => now()]);
+                } catch (\Throwable $e) {
+                    \Log::error('Stock alert email failed for ' . $alert->email . ': ' . $e->getMessage());
+                }
             }
         }
     }

@@ -226,11 +226,37 @@ $promoBanner = [
 $promoActive = $promoBanner['enabled']
     && !empty($promoBanner['text'])
     && (empty($promoBanner['expires_at']) || now()->lt(\Carbon\Carbon::parse($promoBanner['expires_at'])));
+$promoExpiryMs = !empty($promoBanner['expires_at'])
+    ? \Carbon\Carbon::parse($promoBanner['expires_at'])->timestamp * 1000
+    : 0;
 @endphp
 @if($promoActive)
-<div x-data="{ show: true }" x-show="show" x-cloak
+<div x-data="{
+        show: true,
+        expiry: {{ $promoExpiryMs }},
+        days: 0, hours: 0, mins: 0, secs: 0,
+        hasCountdown: {{ $promoExpiryMs > 0 ? 'true' : 'false' }},
+        init() {
+            if (!this.hasCountdown) return;
+            this.tick();
+            setInterval(() => this.tick(), 1000);
+        },
+        tick() {
+            const diff = this.expiry - Date.now();
+            if (diff <= 0) { this.show = false; return; }
+            this.days  = Math.floor(diff / 86400000);
+            this.hours = Math.floor((diff % 86400000) / 3600000);
+            this.mins  = Math.floor((diff % 3600000) / 60000);
+            this.secs  = Math.floor((diff % 60000) / 1000);
+        },
+        pad(n) { return String(n).padStart(2, '0'); }
+     }"
+     x-show="show" x-cloak
      style="background-color: {{ $promoBanner['bg'] }}">
+
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-4">
+
+        {{-- Text + CTA --}}
         <div class="flex-1 flex items-center justify-center gap-3 flex-wrap">
             <p class="text-white text-sm font-semibold text-center">{{ $promoBanner['text'] }}</p>
             @if($promoBanner['link'] && $promoBanner['link_label'])
@@ -243,6 +269,28 @@ $promoActive = $promoBanner['enabled']
             </a>
             @endif
         </div>
+
+        {{-- Countdown timer --}}
+        @if($promoExpiryMs > 0)
+        <div x-show="hasCountdown" class="flex items-center gap-1 flex-shrink-0">
+            <template x-for="(unit, label) in [
+                { val: days,  label: 'd' },
+                { val: hours, label: 'h' },
+                { val: mins,  label: 'm' },
+                { val: secs,  label: 's' }
+            ]" :key="label">
+                <div class="flex items-end gap-0.5">
+                    <div class="bg-white/20 rounded px-1.5 py-0.5 min-w-[28px] text-center">
+                        <span class="text-white font-bold text-sm tabular-nums leading-none" x-text="pad(unit.val)"></span>
+                    </div>
+                    <span class="text-white/70 text-[10px] font-medium mb-0.5" x-text="unit.label"></span>
+                </div>
+                <span x-show="label !== 's'" class="text-white/60 text-xs font-bold -mt-1 mx-0.5">:</span>
+            </template>
+        </div>
+        @endif
+
+        {{-- Dismiss --}}
         <button @click="show = false" aria-label="Dismiss"
                 class="flex-shrink-0 text-white/70 hover:text-white transition-colors focus-visible:ring-2 focus-visible:ring-white rounded">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -18,5 +18,6 @@
     <div class="w-full max-w-md bg-white rounded-2xl shadow-sm border border-border px-8 py-8">
         {{ $slot }}
     </div>
+    @livewireScripts
 </body>
 </html>

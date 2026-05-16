@@ -25,6 +25,16 @@ class BlogController extends Controller
             ->limit(3)
             ->get();
 
-        return view('blog.show', compact('post', 'recent'));
+        $prev = BlogPost::published()
+            ->where('id', '<', $post->id)
+            ->orderBy('id', 'desc')
+            ->first();
+
+        $next = BlogPost::published()
+            ->where('id', '>', $post->id)
+            ->orderBy('id', 'asc')
+            ->first();
+
+        return view('blog.show', compact('post', 'recent', 'prev', 'next'));
     }
 }

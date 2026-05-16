@@ -159,6 +159,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::patch('/settings/password', [AdminSettingsController::class, 'updatePassword'])->name('settings.password');
     Route::patch('/settings/site', [AdminSettingsController::class, 'updateSite'])->name('settings.site');
     Route::patch('/settings/policies', [AdminSettingsController::class, 'updatePolicies'])->name('settings.policies');
+    Route::patch('/settings/social', [AdminSettingsController::class, 'updateSocial'])->name('settings.social');
     Route::patch('/settings/promo', [AdminSettingsController::class, 'updatePromo'])->name('settings.promo');
 });
 
